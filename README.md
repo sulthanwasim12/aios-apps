@@ -18,6 +18,12 @@ Each app keeps its own data in `/data/aios/appdata/<id>`.
 | Clock | time, stopwatch, countdown timer |
 | Torch | rear LED on/off (auto-off after 10 min) |
 | Level | bubble level from the accelerometer |
+| Weather | current weather + 7-day forecast (Open-Meteo, no account) |
+| Music | MP3/WAV from `/data/home/Music`, wired headset |
+| Recorder | voice memos from the microphone |
+| Compass | heading from the magnetometer (calibrate once) |
+| Files | browse storage, view text, delete your own files |
+| QR code | text or link to QR code |
 
 ## Writing an app
 
@@ -25,4 +31,4 @@ Apps are static aarch64 programs using LVGL 9.2 and the small SDK in `sdk/`
 (`aios_app_begin()` gives a title bar with Back and a content area; `aios_app_run()` runs until Back).
 See `src/` for examples. `tools/package.sh` builds the packages and `catalog.txt`.
 
-Licences: LVGL is MIT-licensed. App sources here are part of the AIOS project.
+Licences: LVGL (MIT), qrcodegen (MIT, Project Nayuki), minimp3 (CC0), tinyalsa (BSD), mbedTLS (Apache-2.0). App sources here are part of the AIOS project.

@@ -4,3 +4,9 @@ notes	1.0	04659914f5dd99cdd17693e465f7e6869d16603a0bf2193dbf5ea0d201f64062	61996
 clock	1.0	0a305b1c24239c5ec33f4c96029e4030db33122e722b7a067e21b96a3c1fd6bd	605953	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
 torch	1.0	7a9894fcb3576e20b4c04acfd7ce62f298fd0d96a9fc5164301bded1c5c08807	596077	charge	Torch	Turn the rear LED on as a torch. Turns off after 10 minutes.
 level	1.0	6cd909bd4a922c58c4e8ccbc78c07bfa073f8fdfe82992d76f3bc50957126a68	635933	eye	Level	Bubble level using the motion sensor.
+weather	1.0	085077804c55f918a83aea01488d524ad6ce41a64e12b0ac2bacf754fefe94e0	903249	gps	Weather	Current weather and a 7-day forecast for your city (Open-Meteo, needs Wi-Fi).
+music	1.0	b20064e9c8a1a6f6628a46305d25f8ad85590ea223a80329261e22adfcfa65ee	664058	audio	Music	Plays MP3 and WAV files from /data/home/Music through a wired headset.
+recorder	1.0	1f29da3fd7ced2caadbc9c1793daf66ebf0b8ab8a62fe8335b4ad28dec032fa6	657345	audio	Recorder	Record voice memos with the microphone and play them back on a headset.
+compass	1.0	3031db73675b02d7af8b75e1582610b01aced9793bcc4df616acc021e1048182	635774	gps	Compass	Shows your heading from the phone's compass sensor (calibrate once).
+files	1.0	39c5c2baa170c49074ed29b1cf0a02395f6662598d7a17e52b21f8e26218d1e1	611704	file	Files	Browse the phone's storage, read text files, delete your own files.
+qrcode	1.0	95e35ca87bd9a5508b11bab3e84d0d61af98c84224ca743b09e1794121126a77	619453	list	QR code	Turns text or a link into a QR code another phone can scan.

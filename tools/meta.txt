@@ -3,3 +3,9 @@ notes	1.0	edit	Notes	Write and keep short text notes on the phone.
 clock	1.0	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
 torch	1.0	charge	Torch	Turn the rear LED on as a torch. Turns off after 10 minutes.
 level	1.0	eye	Level	Bubble level using the motion sensor.
+weather	1.0	gps	Weather	Current weather and a 7-day forecast for your city (Open-Meteo, needs Wi-Fi).
+music	1.0	audio	Music	Plays MP3 and WAV files from /data/home/Music through a wired headset.
+recorder	1.0	audio	Recorder	Record voice memos with the microphone and play them back on a headset.
+compass	1.0	gps	Compass	Shows your heading from the phone's compass sensor (calibrate once).
+files	1.0	file	Files	Browse the phone's storage, read text files, delete your own files.
+qrcode	1.0	list	QR code	Turns text or a link into a QR code another phone can scan.
