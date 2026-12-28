@@ -1,6 +1,6 @@
 calculator	1.0	plus	Calculator	Add, subtract, multiply and divide, with brackets and percent.
 notes	1.0	edit	Notes	Write and keep short text notes on the phone.
-clock	1.0	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
+clock	1.1	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
 torch	1.0	charge	Torch	Turn the rear LED on as a torch. Turns off after 10 minutes.
 level	1.0	eye	Level	Bubble level using the motion sensor.
 weather	1.0	gps	Weather	Current weather and a 7-day forecast for your city (Open-Meteo, needs Wi-Fi).

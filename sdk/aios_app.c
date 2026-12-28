@@ -356,3 +356,16 @@ lv_obj_t *aios_keyboard(lv_obj_t *ta)
 	lv_obj_add_event_cb(kb, kb_self, LV_EVENT_ALL, NULL);
 	return kb;
 }
+
+void aios_notify(const char *title, const char *text)
+{
+	char tmp[128], fin[128];
+	mkdir("/tmp/aios-notify", 01777);
+	snprintf(tmp, sizeof tmp, "/tmp/aios-notify/.%u-%d", aios_ms(), (int)getpid());
+	snprintf(fin, sizeof fin, "/tmp/aios-notify/%u-%d", aios_ms(), (int)getpid());
+	FILE *f = fopen(tmp, "w");
+	if (!f) return;
+	fprintf(f, "%s\n%s\n", title, text ? text : "");
+	fclose(f);
+	rename(tmp, fin);
+}

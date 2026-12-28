@@ -31,7 +31,7 @@ static void tick(lv_timer_t *t)
 	uint32_t sw = sw_acc + (sw_run ? aios_ms() - sw_start : 0);
 	fmt_ms(sw, b, sizeof b, 1); lv_label_set_text(sw_l, b);
 	uint32_t left = tm_run ? (aios_ms() < tm_end ? tm_end - aios_ms() : 0) : (tm_left_ms ? tm_left_ms : tm_set * 1000u);
-	if (tm_run && left == 0) { tm_run = 0; tm_ring = 1; tm_left_ms = 0; set_btn(tm_btn, LV_SYMBOL_STOP " Stop", AIOS_DANGER); lv_label_set_text(tm_msg, "Time's up!"); }
+	if (tm_run && left == 0) { tm_run = 0; tm_ring = 1; tm_left_ms = 0; set_btn(tm_btn, LV_SYMBOL_STOP " Stop", AIOS_DANGER); lv_label_set_text(tm_msg, "Time's up!"); aios_notify("Timer", "Time's up!"); }
 	fmt_ms(left + (tm_run ? 999 : 0), b, sizeof b, 0); lv_label_set_text(tm_l, b);
 	static uint32_t last_buzz;
 	if (tm_ring && aios_ms() - last_buzz > 1200) { last_buzz = aios_ms(); aios_app_vibrate(600); }

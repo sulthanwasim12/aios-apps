@@ -41,6 +41,9 @@ lv_obj_t *aios_keyboard(lv_obj_t *textarea);
 int aios_read(const char *path, char *buf, int n);
 int aios_write(const char *path, const char *val);
 uint32_t aios_ms(void);
+/* Post a notification to the AIOS quick panel (shown when the app closes
+ * or right away on the home screen). */
+void aios_notify(const char *title, const char *text);
 
 #ifdef AIOS_PREVIEW
 /* host testing: render to a PPM, simulate a tap */

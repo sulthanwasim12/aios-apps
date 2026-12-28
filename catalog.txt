@@ -1,12 +1,12 @@
 # AIOS app catalog v1: id	version	sha256	size	icon	name	description
-calculator	1.0	7576ea4d4bd636319d0f78a33f6d93bf42c606276ba5a13b8879ec73993c7252	599993	plus	Calculator	Add, subtract, multiply and divide, with brackets and percent.
-notes	1.0	04659914f5dd99cdd17693e465f7e6869d16603a0bf2193dbf5ea0d201f64062	619964	edit	Notes	Write and keep short text notes on the phone.
-clock	1.0	0a305b1c24239c5ec33f4c96029e4030db33122e722b7a067e21b96a3c1fd6bd	605953	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
-torch	1.0	7a9894fcb3576e20b4c04acfd7ce62f298fd0d96a9fc5164301bded1c5c08807	596077	charge	Torch	Turn the rear LED on as a torch. Turns off after 10 minutes.
-level	1.0	6cd909bd4a922c58c4e8ccbc78c07bfa073f8fdfe82992d76f3bc50957126a68	635933	eye	Level	Bubble level using the motion sensor.
-weather	1.0	085077804c55f918a83aea01488d524ad6ce41a64e12b0ac2bacf754fefe94e0	903249	gps	Weather	Current weather and a 7-day forecast for your city (Open-Meteo, needs Wi-Fi).
-music	1.0	b20064e9c8a1a6f6628a46305d25f8ad85590ea223a80329261e22adfcfa65ee	664058	audio	Music	Plays MP3 and WAV files from /data/home/Music through a wired headset.
-recorder	1.0	1f29da3fd7ced2caadbc9c1793daf66ebf0b8ab8a62fe8335b4ad28dec032fa6	657345	audio	Recorder	Record voice memos with the microphone and play them back on a headset.
-compass	1.0	3031db73675b02d7af8b75e1582610b01aced9793bcc4df616acc021e1048182	635774	gps	Compass	Shows your heading from the phone's compass sensor (calibrate once).
-files	1.0	39c5c2baa170c49074ed29b1cf0a02395f6662598d7a17e52b21f8e26218d1e1	611704	file	Files	Browse the phone's storage, read text files, delete your own files.
+calculator	1.0	bd45e690ac9033d9ba5ae00a14746347982304d139e2d975137d4f6496ce473c	599929	plus	Calculator	Add, subtract, multiply and divide, with brackets and percent.
+notes	1.0	11d42e1a6fcd03a5e34ef3f172b266831138a32b19cdc8d1387be3d98f11500c	619796	edit	Notes	Write and keep short text notes on the phone.
+clock	1.1	72a24f208fa364cea3fc4adf275cd3ada08c813a5c63a5c505895478bd023272	606011	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
+torch	1.0	ab8ee6e9352234b1ba75f4833013c6190d2e7ce0b075584c8cc784872a90500d	595563	charge	Torch	Turn the rear LED on as a torch. Turns off after 10 minutes.
+level	1.0	05d871753dafdccf8949ca8147457b87e1fe3d0e003ab65994ae45e8b4d36389	635786	eye	Level	Bubble level using the motion sensor.
+weather	1.0	0698f7ecf79f7b9d6d4154434c2e6c733a187cca09f17ba6fb26fa8ddb505249	903261	gps	Weather	Current weather and a 7-day forecast for your city (Open-Meteo, needs Wi-Fi).
+music	1.0	6aa1126dd97db27ff1cbb530769c557b1740988a7b6f98c056f17acd39ae52d6	664084	audio	Music	Plays MP3 and WAV files from /data/home/Music through a wired headset.
+recorder	1.0	7b8bb48431937724c4fa637dcd92c4a36f63ea54a23981504a755217217d57dd	657305	audio	Recorder	Record voice memos with the microphone and play them back on a headset.
+compass	1.0	f08e7cc4777976f65897d210a870e4ac0828ba008b028e270d21792da104ee5b	635634	gps	Compass	Shows your heading from the phone's compass sensor (calibrate once).
+files	1.0	b8ede40454e6b0d7d6acae740913c8389953f448124bdea8a8afac3628b830c6	611539	file	Files	Browse the phone's storage, read text files, delete your own files.
 qrcode	1.0	95e35ca87bd9a5508b11bab3e84d0d61af98c84224ca743b09e1794121126a77	619453	list	QR code	Turns text or a link into a QR code another phone can scan.
