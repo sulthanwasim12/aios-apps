@@ -1,2 +1,28 @@
 # aios-apps
-Apps for AIOS on OnePlus 8
+
+Apps for **AIOS** on the OnePlus 8. The AIOS **App Store** reads this repository over HTTPS:
+
+- `catalog.txt`: one line per app, tab separated: `id  version  sha256  size  icon  name  description`.
+- `packages/<id>-<version>.tar.gz`: the app, containing `<id>/app.conf` and `<id>/run`.
+
+On the phone, `aios-apps install <id>` downloads the package, checks its SHA-256 against the
+catalog, makes sure every file stays inside `<id>/`, and installs it to `/data/aios/apps/<id>`.
+Each app keeps its own data in `/data/aios/appdata/<id>`.
+
+## Apps
+
+| App | What it does |
+|---|---|
+| Calculator | + - x /, brackets, percent |
+| Notes | short text notes |
+| Clock | time, stopwatch, countdown timer |
+| Torch | rear LED on/off (auto-off after 10 min) |
+| Level | bubble level from the accelerometer |
+
+## Writing an app
+
+Apps are static aarch64 programs using LVGL 9.2 and the small SDK in `sdk/`
+(`aios_app_begin()` gives a title bar with Back and a content area; `aios_app_run()` runs until Back).
+See `src/` for examples. `tools/package.sh` builds the packages and `catalog.txt`.
+
+Licences: LVGL is MIT-licensed. App sources here are part of the AIOS project.

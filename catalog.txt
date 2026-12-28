@@ -1,0 +1,6 @@
+# AIOS app catalog v1: id	version	sha256	size	icon	name	description
+calculator	1.0	7576ea4d4bd636319d0f78a33f6d93bf42c606276ba5a13b8879ec73993c7252	599993	plus	Calculator	Add, subtract, multiply and divide, with brackets and percent.
+notes	1.0	04659914f5dd99cdd17693e465f7e6869d16603a0bf2193dbf5ea0d201f64062	619964	edit	Notes	Write and keep short text notes on the phone.
+clock	1.0	0a305b1c24239c5ec33f4c96029e4030db33122e722b7a067e21b96a3c1fd6bd	605953	bell	Clock	Time, stopwatch and countdown timer (vibrates when done).
+torch	1.0	7a9894fcb3576e20b4c04acfd7ce62f298fd0d96a9fc5164301bded1c5c08807	596077	charge	Torch	Turn the rear LED on as a torch. Turns off after 10 minutes.
+level	1.0	6cd909bd4a922c58c4e8ccbc78c07bfa073f8fdfe82992d76f3bc50957126a68	635933	eye	Level	Bubble level using the motion sensor.
