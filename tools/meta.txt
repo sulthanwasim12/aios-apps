@@ -9,3 +9,4 @@ recorder	1.0	audio	Recorder	Record voice memos with the microphone and play them
 compass	1.0	gps	Compass	Shows your heading from the phone's compass sensor (calibrate once).
 files	1.0	file	Files	Browse the phone's storage, read text files, delete your own files.
 qrcode	1.0	list	QR code	Turns text or a link into a QR code another phone can scan.
+camera	1.0	image	Camera	Camera with settings: full resolution, night mode, timer, grid, brightness, torch light, upside-down fix.

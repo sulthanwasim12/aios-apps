@@ -1,4 +1,4 @@
-APPS=calculator notes clock torch level weather music recorder compass files qrcode
+APPS=calculator notes clock torch level weather music recorder compass files qrcode camera
 NETAPPS=weather
 AUDIOAPPS=music recorder
 MA=/root/dl/mbedtls-arm
