@@ -339,6 +339,22 @@ static void kb_self(lv_event_t *e)
 	lv_event_code_t c = lv_event_get_code(e);
 	if (c == LV_EVENT_READY || c == LV_EVENT_CANCEL) lv_obj_add_flag(lv_event_get_target(e), LV_OBJ_FLAG_HIDDEN);
 }
+static const char *kb_lower[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "\n",
+	"q", "w", "e", "r", "t", "y", "u", "i", "o", "p", LV_SYMBOL_BACKSPACE, "\n",
+	"ABC", "a", "s", "d", "f", "g", "h", "j", "k", "l", LV_SYMBOL_NEW_LINE, "\n",
+	"_", "-", "z", "x", "c", "v", "b", "n", "m", ".", ",", ":", "\n",
+	LV_SYMBOL_KEYBOARD, "1#", LV_SYMBOL_LEFT, " ", LV_SYMBOL_RIGHT, LV_SYMBOL_OK, "" };
+static const char *kb_upper[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "\n",
+	"Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", LV_SYMBOL_BACKSPACE, "\n",
+	"abc", "A", "S", "D", "F", "G", "H", "J", "K", "L", LV_SYMBOL_NEW_LINE, "\n",
+	"_", "-", "Z", "X", "C", "V", "B", "N", "M", ".", ",", ":", "\n",
+	LV_SYMBOL_KEYBOARD, "1#", LV_SYMBOL_LEFT, " ", LV_SYMBOL_RIGHT, LV_SYMBOL_OK, "" };
+#define KC(w) ((lv_buttonmatrix_ctrl_t)(w))
+static const lv_buttonmatrix_ctrl_t kb_ctrl[] = { KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4),
+	KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(4), KC(7) | LV_BUTTONMATRIX_CTRL_CHECKED,
+	KC(6) | LV_BUTTONMATRIX_CTRL_CHECKED, KC(3), KC(3), KC(3), KC(3), KC(3), KC(3), KC(3), KC(3), KC(3), KC(7) | LV_BUTTONMATRIX_CTRL_CHECKED,
+	KC(1), KC(1), KC(1), KC(1), KC(1), KC(1), KC(1), KC(1), KC(1), KC(1), KC(1), KC(1),
+	KC(2) | LV_BUTTONMATRIX_CTRL_CHECKED, KC(2) | LV_BUTTONMATRIX_CTRL_CHECKED, KC(2) | LV_BUTTONMATRIX_CTRL_CHECKED, KC(6), KC(2) | LV_BUTTONMATRIX_CTRL_CHECKED, KC(2) | LV_BUTTONMATRIX_CTRL_CHECKED };
 lv_obj_t *aios_keyboard(lv_obj_t *ta)
 {
 	lv_obj_t *kb = lv_keyboard_create(lv_layer_top());
@@ -350,6 +366,8 @@ lv_obj_t *aios_keyboard(lv_obj_t *ta)
 	lv_obj_set_style_bg_color(kb, lv_color_hex(AIOS_BAR), LV_PART_ITEMS | LV_STATE_CHECKED);
 	lv_obj_set_style_bg_color(kb, lv_color_hex(AIOS_PRIMARY), LV_PART_ITEMS | LV_STATE_PRESSED);
 	lv_obj_set_style_text_color(kb, lv_color_hex(AIOS_TEXT), LV_PART_ITEMS);
+	lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_LOWER, kb_lower, kb_ctrl);
+	lv_keyboard_set_map(kb, LV_KEYBOARD_MODE_TEXT_UPPER, kb_upper, kb_ctrl);
 	lv_keyboard_set_textarea(kb, ta);
 	lv_obj_add_flag(kb, LV_OBJ_FLAG_HIDDEN);
 	lv_obj_add_event_cb(ta, kb_ev, LV_EVENT_ALL, kb);

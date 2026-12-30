@@ -24,6 +24,7 @@ Each app keeps its own data in `/data/aios/appdata/<id>`.
 | Compass | heading from the magnetometer (calibrate once) |
 | Files | browse storage, view text, delete your own files |
 | QR code | text or link to QR code |
+| Calendar | month view, events, reminders (needs AIOS v56) |
 | Camera | viewfinder, multi-frame photos, full/standard resolution, night mode, timer, grid, EV, torch, 180-degree fix |
 
 ## Writing an app

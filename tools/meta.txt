@@ -10,3 +10,4 @@ compass	1.0	gps	Compass	Shows your heading from the phone's compass sensor (cali
 files	1.0	file	Files	Browse the phone's storage, read text files, delete your own files.
 qrcode	1.0	list	QR code	Turns text or a link into a QR code another phone can scan.
 camera	1.0	image	Camera	Camera with settings: full resolution, night mode, timer, grid, brightness, torch light, upside-down fix.
+calendar	1.0	list	Calendar	Month calendar with events and reminders (AIOS notifies and vibrates at the time).
