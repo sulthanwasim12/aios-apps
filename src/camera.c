@@ -1,4 +1,4 @@
-/* AIOS Camera 1.0: live viewfinder with auto exposure and white balance,
+/* AIOS Camera 1.1: live viewfinder with auto exposure and white balance,
  * multi-frame photos (noise averaging), full or standard resolution,
  * night mode, timer, grid, exposure compensation, torch light, and a
  * per-camera "flip" in case a photo comes out upside down.
@@ -99,7 +99,10 @@ static void ae_update(int sd, double mr, double mg, double mb, int frame)
 	if (ratio > 0.92 && ratio < 1.08) return;
 	ratio = pow(ratio, 0.7);
 	/* night mode allows the longest exposure before adding gain */
-	double emax = ae.emax;
+	/* hand-held: keep the exposure at about 1/25 s or shorter (rear wide
+	 * line time ~37.6 us) and use gain instead, so photos are not shaken.
+	 * Night mode allows the sensor maximum. */
+	double emax = cfg.night ? ae.emax : fmin(ae.emax, cfg.cam == 0 ? 1060 : 1760);
 	double B = ae.e * ae.gx * ae.dboost * ratio, e = B, gx = 1, db = 1;
 	if (e > emax) { e = emax; gx = B / emax; }
 	if (e < 8) e = 8;
@@ -162,7 +165,7 @@ static uint32_t *acc;			/* per-sample sums */
 static int acc_w, acc_h;
 static volatile int proc_state;		/* 0 idle, 1 capturing, 2 processing, 3 done ok, 4 failed */
 static char proc_msg[200], last_ppm[256];
-static double cap_wr, cap_wb, cap_boost;
+static double cap_wr, cap_wb, cap_boost, cap_gain;
 
 static void burst_add(const uint8_t *fr, long stride, int FW, int FH)
 {
@@ -182,7 +185,7 @@ static void burst_add(const uint8_t *fr, long stride, int FW, int FH)
 	}
 }
 
-struct job { int y0, y1, W, H, N, full; float k[3]; float ccm[9]; uint8_t *rgb; };
+struct job { int y0, y1, W, H, N, full; float shade; float k[3]; float ccm[9]; uint8_t *rgb; };
 static int tone[4096];
 static inline float S(int x, int y, int W, int H, int N)
 {
@@ -209,6 +212,11 @@ static void *proc_rows(void *u)
 				else if (!ey && !ex) { b = S(x, y, W, H, N); g = (S(x-1,y,W,H,N)+S(x+1,y,W,H,N)+S(x,y-1,W,H,N)+S(x,y+1,W,H,N))*0.25f; r = (S(x-1,y-1,W,H,N)+S(x+1,y-1,W,H,N)+S(x-1,y+1,W,H,N)+S(x+1,y+1,W,H,N))*0.25f; }
 				else if (ey) { g = S(x, y, W, H, N); r = (S(x-1,y,W,H,N)+S(x+1,y,W,H,N))*0.5f; b = (S(x,y-1,W,H,N)+S(x,y+1,W,H,N))*0.5f; }
 				else { g = S(x, y, W, H, N); b = (S(x-1,y,W,H,N)+S(x+1,y,W,H,N))*0.5f; r = (S(x,y-1,W,H,N)+S(x,y+1,W,H,N))*0.5f; }
+			}
+			{	/* lens shading: corners are darker on these small lenses */
+				float cx = (x + 0.5f) / OW - 0.5f, cy = (y + 0.5f) / (j->full ? H : H / 2) - 0.5f;
+				float ls = 1 + j->shade * (cx * cx + cy * cy) * 2;
+				r *= ls; g *= ls; b *= ls;
 			}
 			r *= j->k[0]; g *= j->k[1]; b *= j->k[2];
 			float R = j->ccm[0]*r + j->ccm[1]*g + j->ccm[2]*b, G = j->ccm[3]*r + j->ccm[4]*g + j->ccm[5]*b, B = j->ccm[6]*r + j->ccm[7]*g + j->ccm[8]*b;
@@ -239,6 +247,62 @@ static void *sharpen_rows(void *u)	/* unsharp mask, 3x3, amount 0.6 */
 	}
 	return NULL;
 }
+
+/* Noise reduction + sharpening on the 8-bit image:
+ * colour noise (blotches) is removed by blurring the colour difference
+ * planes; brightness noise is softened in proportion to the gain; edges
+ * are sharpened on brightness only, so the colour noise is not boosted. */
+static void box_blur(int16_t *p, int16_t *t, int W, int H, int r)
+{
+	for (int y = 0; y < H; y++) {	/* horizontal */
+		int16_t *row = p + (size_t)y * W, *o = t + (size_t)y * W; int sum = 0;
+		for (int x = -r; x <= r; x++) sum += row[x < 0 ? 0 : x >= W ? W - 1 : x];
+		for (int x = 0; x < W; x++) {
+			o[x] = (int16_t)(sum / (2 * r + 1));
+			int a = x + r + 1, b = x - r; sum += row[a >= W ? W - 1 : a] - row[b < 0 ? 0 : b];
+		}
+	}
+	for (int x = 0; x < W; x++) {	/* vertical */
+		int sum = 0;
+		for (int y = -r; y <= r; y++) sum += t[(size_t)(y < 0 ? 0 : y >= H ? H - 1 : y) * W + x];
+		for (int y = 0; y < H; y++) {
+			p[(size_t)y * W + x] = (int16_t)(sum / (2 * r + 1));
+			int a = y + r + 1, b = y - r; sum += t[(size_t)(a >= H ? H - 1 : a) * W + x] - t[(size_t)(b < 0 ? 0 : b) * W + x];
+		}
+	}
+}
+static void clean_image(uint8_t *rgb, int W, int H, double noise, int full)
+{
+	size_t n = (size_t)W * H;
+	int16_t *Y = malloc(n * 2), *U = malloc(n * 2), *V = malloc(n * 2), *T = malloc(n * 2);
+	if (!Y || !U || !V || !T) { free(Y); free(U); free(V); free(T); return; }
+	for (size_t i = 0; i < n; i++) {
+		int r = rgb[i * 3], g = rgb[i * 3 + 1], b = rgb[i * 3 + 2];
+		int y = (77 * r + 150 * g + 29 * b) >> 8;
+		Y[i] = (int16_t)y; U[i] = (int16_t)((b - y) * 4); V[i] = (int16_t)((r - y) * 4);
+	}
+	int cr = full ? 6 : 3;
+	if (noise > 3) cr += full ? 4 : 2;
+	box_blur(U, T, W, H, cr); box_blur(V, T, W, H, cr);
+	/* brightness: smoothed copy in T */
+	memcpy(T, Y, n * 2);
+	int16_t *T2 = malloc(n * 2);
+	if (T2) { box_blur(T, T2, W, H, 1); free(T2); }
+	float ls = (float)fmin(0.7, fmax(0.0, (noise - 1.5) * 0.12));	/* smoothing amount */
+	float sh = full ? 0.7f : 0.45f; sh *= 1 - ls;				/* sharpening amount */
+	for (size_t i = 0; i < n; i++) {
+		float y = Y[i], m = T[i], d = y - m;
+		float yn = m + d * (1 - ls);		/* soften noise */
+		if (fabsf(d) > 4) yn += d * sh;	/* sharpen real edges only */
+		float u = U[i] / 4.0f, v = V[i] / 4.0f;
+		int r = (int)(yn + v + 0.5f), b = (int)(yn + u + 0.5f);
+		int g = (int)((yn * 256 - 77 * (yn + v) - 29 * (yn + u)) / 150 + 0.5f);
+		rgb[i * 3] = r < 0 ? 0 : r > 255 ? 255 : r;
+		rgb[i * 3 + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+		rgb[i * 3 + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+	}
+	free(Y); free(U); free(V); free(T);
+}
 static void *processor(void *u)
 {
 	(void)u;
@@ -252,7 +316,7 @@ static void *processor(void *u)
 	/* exposure: scale so that the preview brightness carries over (10-bit
 	 * black-subtracted range 0..959 -> tone input 0..4095) */
 	float base = 4095.0f / 959.0f * (float)cap_boost;
-	struct job j = { .W = W, .H = H, .N = N, .full = full };
+	struct job j = { .W = W, .H = H, .N = N, .full = full, .shade = cam == 0 ? 0.35f : 0.18f };
 	j.k[0] = base * cap_wr; j.k[1] = base; j.k[2] = base * cap_wb;
 	static const float ccm[9] = { 1.55f, -0.40f, -0.15f, -0.25f, 1.45f, -0.20f, -0.05f, -0.45f, 1.50f };
 	memcpy(j.ccm, ccm, sizeof ccm);
@@ -264,12 +328,11 @@ static void *processor(void *u)
 	for (int t = 0; t < T; t++) { jj[t] = j; jj[t].y0 = OH * t / T; jj[t].y1 = OH * (t + 1) / T; pthread_create(&th[t], NULL, proc_rows, &jj[t]); }
 	for (int t = 0; t < T; t++) pthread_join(th[t], NULL);
 	free(acc); acc = NULL;
-	if (full && (rgb2 = malloc((size_t)OW * OH * 3))) {
-		struct sjob sj[4];
-		for (int t = 0; t < T; t++) { sj[t] = (struct sjob){ OH * t / T, OH * (t + 1) / T, OW, OH, rgb, rgb2 }; pthread_create(&th[t], NULL, sharpen_rows, &sj[t]); }
-		for (int t = 0; t < T; t++) pthread_join(th[t], NULL);
-		free(rgb); rgb = rgb2;
-	}
+	snprintf(proc_msg, sizeof proc_msg, "Reducing noise...");
+	/* noise estimate: total gain divided by the square root of the frames added */
+	double noise = cap_gain * cap_boost / sqrt((double)N);
+	clean_image(rgb, OW, OH, noise, full);
+	(void)rgb2;
 	/* rotate upright: sensor (x,y) -> upright (u,v) */
 	int cwr = cam_cw(cam);
 	int UW = OH, UH = OW;
@@ -290,9 +353,9 @@ static void *processor(void *u)
 	snprintf(tmp, sizeof tmp, "%s.part", jpg);
 	snprintf(proc_msg, sizeof proc_msg, "Saving %d x %d JPEG...", UW, UH);
 	int ok = stbi_write_jpg(tmp, UW, UH, 3, up, 92) && rename(tmp, jpg) == 0;
-	/* gallery copy: fits 1080x1440 upright, stored turned clockwise because
+	/* gallery index copy (small: AIOS 0.56+ shows the JPEG): fits 540x720 upright, stored turned clockwise because
 	 * the AIOS photo viewer turns PPMs anticlockwise */
-	int s = 1; while (UW / s > 1080 || UH / s > 1440) s++;
+	int s = 1; while (UW / s > 540 || UH / s > 720) s++;
 	int pw = UW / s, ph = UH / s;
 	FILE *f = ok ? fopen(ppm, "wb") : NULL;
 	if (f) {
@@ -463,9 +526,9 @@ static void start_burst(void)
 	acc_w = FWg; acc_h = FHg;
 	acc = calloc((size_t)acc_w * acc_h, sizeof *acc);
 	if (!acc) { lv_label_set_text(msg_l, "Not enough memory."); return; }
-	cap_wr = ae.wr; cap_wb = ae.wb; cap_boost = ae.dboost;
+	cap_wr = ae.wr; cap_wb = ae.wb; cap_boost = ae.dboost; cap_gain = ae.gx;
 	burst_got = 0;
-	burst_want = cfg.night ? 8 : (cfg.cam == 0 ? 3 : 4);
+	burst_want = cfg.night ? 8 : (cfg.cam == 0 ? 4 : 6);
 	proc_state = 1;
 	lv_label_set_text(msg_l, "Hold still...");
 }

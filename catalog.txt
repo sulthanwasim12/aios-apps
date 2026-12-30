@@ -10,5 +10,5 @@ recorder	1.0	1f29da3fd7ced2caadbc9c1793daf66ebf0b8ab8a62fe8335b4ad28dec032fa6	65
 compass	1.0	3031db73675b02d7af8b75e1582610b01aced9793bcc4df616acc021e1048182	635774	gps	Compass	Shows your heading from the phone's compass sensor (calibrate once).
 files	1.0	39c5c2baa170c49074ed29b1cf0a02395f6662598d7a17e52b21f8e26218d1e1	611704	file	Files	Browse the phone's storage, read text files, delete your own files.
 qrcode	1.0	95e35ca87bd9a5508b11bab3e84d0d61af98c84224ca743b09e1794121126a77	619453	list	QR code	Turns text or a link into a QR code another phone can scan.
-camera	1.0	1ede5be5597e86924aff33857764fc45dcec65786eb5f6eef72ead5de15dbacf	668440	image	Camera	Camera with settings: full resolution, night mode, timer, grid, brightness, torch light, upside-down fix.
+camera	1.1	9abcd2ed310b705143c3528b867a2501b0821f91540aa4f11c6e5990220641d9	669121	image	Camera	Less noise, sharper edges, less shake blur. Settings: full resolution, night mode, timer, grid, brightness, torch light, upside-down fix.
 calendar	1.0	60ea5b0baee6c2e77795382321b47d93ea0c4357db2787ef5ddc27845a455104	623060	list	Calendar	Month calendar with events and reminders (AIOS notifies and vibrates at the time).
